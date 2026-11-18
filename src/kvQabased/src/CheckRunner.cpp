@@ -421,7 +421,7 @@ bool CheckRunner::shouldRunAnyChecks(const qabase::Observation & obs) const {
   return obs.typeID() > 0;  // not aggregated value
 }
 
-void CheckRunner::resetObservationDataFlags(
+void CheckRunner::resetObservationDataFlagsOld(
     db::DatabaseAccess::DataList & observationData) {
   for (db::DatabaseAccess::DataList::iterator it = observationData.begin();
       it != observationData.end(); ++it) {
@@ -443,6 +443,37 @@ void CheckRunner::resetObservationDataFlags(
     it->useinfo(ui);
   }
 }
+
+void CheckRunner::resetObservationDataFlags(
+    db::DatabaseAccess::DataList & observationData) {
+  for (db::DatabaseAccess::DataList::iterator it = observationData.begin();
+      it != observationData.end(); ++it) {
+    kvalobs::kvControlInfo oldCi = it->controlinfo();
+    kvalobs::kvControlInfo newCi;
+
+    // All flags should be 0, with a few exceptions:
+    newCi.set(kvQCFlagTypes::f_fagg, oldCi.flag(kvQCFlagTypes::f_fagg));
+    auto fmis=oldCi.flag(kvQCFlagTypes::f_fmis);
+    
+    if (fmis==3){
+      newCi.set(kvQCFlagTypes::f_fmis, fmis);
+    } else {
+      //Reset corrected value to original value when fmis is reset ie fmis != 3.
+      it->corrected(it->original());
+    }
+    
+    newCi.set(kvQCFlagTypes::f_fd, oldCi.flag(kvQCFlagTypes::f_fd));
+    if (oldCi.flag(kvQCFlagTypes::f_fpre) == 7)
+      newCi.set(kvQCFlagTypes::f_fpre, 7);
+
+    it->controlinfo(newCi);
+
+    kvalobs::kvUseInfo ui = it->useinfo();
+    ui.setUseFlags(newCi);
+    it->useinfo(ui);
+  }
+}
+
 
 void CheckRunner::resetCFailed(db::DatabaseAccess::DataList & observationData) {
   for (db::DatabaseAccess::DataList::iterator it = observationData.begin();
