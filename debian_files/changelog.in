@@ -1,4 +1,10 @@
-kvalobs (8.0.3rc2-1) @ubuntu_codename@; urgency=medium
+kvalobs (8.0.3-1) @ubuntu_codename@; urgency=medium
+  * Changes in resetting f_miss controlflag.
+
+ -- Borge Moe <borge.moe@met.no>  Mon, 14 Dec 2026 06:00:00 +0200
+
+
+kvalobs (8.0.3rc2-1) noble; urgency=medium
   * debian build changes
  -- Borge Moe <borge.moe@met.no>  Wed, 14 Oct 2026 17:00:00 +0200
 
